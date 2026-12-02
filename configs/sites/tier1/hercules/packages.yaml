@@ -8,15 +8,9 @@ packages:
   all:
     providers:
       zlib-api:: [zlib]
-  zlib-api:
-    buildable: False
   zlib:
-    buildable: False
-    externals:
-    - spec: zlib@1.2.13
-      prefix: /apps/spack-managed/gcc-11.3.1/zlib-1.2.13-ltp4c3zzde3zi3gf7x4b7c7nj5ww4i4g
-      modules:
-      - zlib/1.2.13
+    require:
+    - '@1.2.13'
  
   ufs-weather-model-env:
     require::
@@ -71,10 +65,11 @@ packages:
       prefix: /usr
   git-lfs:
     externals:
-    - spec: git-lfs@3.1.2
-      prefix: /apps/spack-managed/gcc-11.3.1/git-lfs-3.1.2-sjfqfgha27na65g3lrcqamncnryjoa7l
+    - spec: git-lfs@3.7.1
+      prefix: /apps/spack-managed-x86_64_v3-v1.0/gcc-11.3.1/git-lfs-3.7.1-ktl6l4fpan464eqrhsmxfwdmqgntswwb
       modules:
-      - git-lfs/3.1.2
+      - spack-managed-x86-64_v3/v1.0
+      - git-lfs/3.7.1
   gmake:
     externals:
     - spec: gmake@4.3
@@ -99,7 +94,7 @@ packages:
     buildable: False
     externals:
     - spec: qt@5.15.14
-      prefix: /apps/contrib/spack-stack-1.1/gcc-11.3.1/qt-5.15.14-mfeuvcidmyqoi2m5i2tfrk6yd7xtk6pt
+      prefix: /apps/spack-managed-x86_64_v3-v1.0/gcc-11.3.1/qt-5.15.14-xsxk4vxuyi4apu36ix6heamra673izdu
   sed:
     externals:
     - spec: sed@4.8
