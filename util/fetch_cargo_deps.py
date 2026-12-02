@@ -20,20 +20,18 @@ import os
 
 this_dir = os.path.dirname(os.path.abspath(sys.argv[0]))
 
-from spack.environment import active_environment
 from spack_repo.builtin.build_systems.cargo import CargoPackage
 from spack_repo.builtin.build_systems.python import PythonPackage
 from spack.package_base import PackageBase
 from spack.util.executable import Executable, which
-from spack.llnl.util.filesystem import working_dir
+from spack.util.filesystem import working_dir
 from spack.store import find
 from spack.util.environment import EnvironmentModifications
 from spack.error import SpackError
+import spack.cmd
 
 # Load the current environment
-env = active_environment()
-if not env:
-    raise SpackError("No active Spack environment")
+env = spack.cmd.require_active_env("env activate")
 
 default_path = os.getenv("PATH")
 

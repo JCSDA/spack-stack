@@ -132,14 +132,14 @@ def modulepath_prepend_command(module_choice, modulepath):
     return envmod_command(module_choice, "prepend_path", "MODULEPATH", modulepath)
 
 
-def substitute_config_vars(config_str):
+def substitute_config_vars(env, config_str):
     """
     Substitute spack-specific and environment variables that may be present
     in configuration files. See:
     https://spack.readthedocs.io/en/latest/configuration.html#config-file-variables
     """
     spack_vars = {
-        "ENV": ev.active_environment().path,
+        "ENV": env.path,
         "SPACK": os.getenv("SPACK_ROOT"),
         "TEMPDIR": None,
         "USER": os.getenv("HOME"),
@@ -223,18 +223,16 @@ def setup_meta_modules():
     spack-generated modules and implement a module hiearchy modeled after
     the lua/lmod modules."""
 
+    # Return the active environment object or terminate with an error
     logging.info("Configuring active spack environment ...")
-    env_dir = ev.active_environment().path
-    if not env_dir:
-        raise Exception("No active spack environment")
-    env = spack.environment.Environment(env_dir)
-    spack.environment.environment.activate(env)
+    env = spack.cmd.require_active_env("stack setup-meta-modules")
+    env_dir = env.path
     logging.info("  ... environment directory: {}".format(env_dir))
 
     # Parse spack main config from environment
     logging.info("Parsing spack environment main config ...")
-    main_config = spack.config.get("config")
-    install_dir = substitute_config_vars(main_config["install_tree"]["root"])
+    main_config = spack.config.CONFIG.get("config")
+    install_dir = substitute_config_vars(env, main_config["install_tree"]["root"])
 
     if not os.path.isabs(install_dir):
         install_dir = os.path.realpath(os.path.join(env_dir, install_dir))
@@ -244,7 +242,7 @@ def setup_meta_modules():
 
     # Parse spack module config from environment
     logging.info("Parsing spack environment modules config ...")
-    module_config = spack.config.get("modules")
+    module_config = spack.config.CONFIG.get("modules")
 
     # Check which modules are used - tcl or lmod (can only be one)
     if len(module_config["default"]["enable"]) > 1:
@@ -253,7 +251,7 @@ def setup_meta_modules():
     logging.info("  ... configured to use {} modules".format(module_choice))
 
     # Top-level module directory
-    module_dir = substitute_config_vars(module_config["default"]["roots"][module_choice])
+    module_dir = substitute_config_vars(env, module_config["default"]["roots"][module_choice])
     if not os.path.isabs(module_dir):
         module_dir = os.path.realpath(os.path.join(env_dir, module_dir))
     else:
@@ -673,7 +671,7 @@ def setup_meta_modules():
         number_of_meta_modules_written += 1
 
     # Write stack virtual environment meta modules
-    view_config = spack.config.get("view")
+    view_config = spack.config.CONFIG.get("view")
     # view: [true|false]
     if isinstance(view_config, bool):
         # view: true

@@ -265,37 +265,37 @@ class StackEnv(object):
         env_scope = env.scope_name
 
         # Save original data in spack.yaml because it has higest precedence.
-        # spack.config.add will overwrite as it goes.
+        # spack.config.CONFIG.add will overwrite as it goes.
         # Precedence order (high to low) is original spack.yaml,
         # then common configs, then site configs.
         original_sections = {}
         for key in spack.config.SECTION_SCHEMAS.keys():
-            section = spack.config.get(key, scope=env_scope)
+            section = spack.config.CONFIG.get(key, scope=env_scope)
             if section:
                 original_sections[key] = copy.deepcopy(section)
 
         # Commonly used config settings
         #compiler = f"packages:all:prefer:['%{self.compiler}']"
-        #spack.config.add(compiler, scope=env_scope)
+        #spack.config.CONFIG.add(compiler, scope=env_scope)
         # Also update compiler definitions if matrices are used
         # DH I am too stupid to do this the "spack way" ...
-        definitions = spack.config.get("definitions", scope=env_scope)
+        definitions = spack.config.CONFIG.get("definitions", scope=env_scope)
         if definitions:
             target_compiler = f"%{self.compiler}"
             for i in range(len(definitions)):
                 if "compilers" in definitions[i]:
                     definitions[i] = {"compilers": [target_compiler]}
-            spack.config.set("definitions", definitions, scope=env_scope)
+            spack.config.CONFIG.set("definitions", definitions, scope=env_scope)
 
         if self.install_prefix:
             # Modules can go in <prefix>/modulefiles by default
             prefix = "config:install_tree:root:{}".format(self.install_prefix)
-            spack.config.add(prefix, scope=env_scope)
+            spack.config.CONFIG.add(prefix, scope=env_scope)
             module_prefix = os.path.join(self.install_prefix, "modulefiles")
             lmod_prefix = "modules:default:roots:lmod:{}".format(module_prefix)
             tcl_prefix = "modules:default:roots:tcl:{}".format(module_prefix)
-            spack.config.add(lmod_prefix, scope=env_scope)
-            spack.config.add(tcl_prefix, scope=env_scope)
+            spack.config.CONFIG.add(lmod_prefix, scope=env_scope)
+            spack.config.CONFIG.add(tcl_prefix, scope=env_scope)
         if self.upstreams:
             env_config_dirs = {
                 "common": os.path.join(self.env_dir(), "common"),
@@ -322,7 +322,7 @@ class StackEnv(object):
                     name = os.path.realpath(os.path.join(upstream_path, ".."))
                 upstream = "upstreams:%s:install_tree:'%s'" % (name, upstream_path)
                 logging.info("Adding upstream path '%s'" % upstream_path)
-                spack.config.add(upstream, scope=env_scope)
+                spack.config.CONFIG.add(upstream, scope=env_scope)
                 # Verify that config files match
                 upstream_config_dirs = {
                     "common": os.path.normpath(os.path.join(upstream_path, "../common/")),
@@ -348,7 +348,7 @@ class StackEnv(object):
                     shutil.copytree(envrepo_path, new_envrepo, dirs_exist_ok=True)
                     config_envrepo = True
             if config_envrepo:
-                spack.config.add("repos:[$env/envrepo]", scope=env_scope)
+                spack.config.CONFIG.add("repos:[$env/envrepo]", scope=env_scope)
 
         if self.modifypkg:
             logging.info("Creating custom repo with packages %s" % ", ".join(self.modifypkg))
@@ -357,7 +357,7 @@ class StackEnv(object):
             os.makedirs(env_pkgs_path, exist_ok=True)
             with open(os.path.join(env_repo_path, "repo.yaml"), "w") as f:
                 f.write("repo:\n  namespace: envrepo")
-            repo_paths = spack.config.get("repos")
+            repo_paths = spack.config.CONFIG.get("repos")
             repo_paths = [p.replace("${SPACK_STACK_DIR}", os.getenv("SPACK_STACK_DIR")) for p in repo_paths.values()]
             for pkg_name in self.modifypkg:
                 pkg_found = False
@@ -381,7 +381,7 @@ class StackEnv(object):
                 if not pkg_found:
                     logging.warning(f"WARNING: package '{pkg_name}' could not be found")
             logging.info("Adding custom repo 'envrepo' to env config")
-            spack.config.add("repos:[$env/envrepo]", scope=env_scope)
+            spack.config.CONFIG.add("repos:[$env/envrepo]", scope=env_scope)
 
         # Copy any envrepo directory associated with the template (i.e., add-on env)
         if self.template:
@@ -390,16 +390,16 @@ class StackEnv(object):
                 logging.info(f"Copying envrepo/ from {self.template_path}")
                 target_envrepo_path = os.path.join(env_dir, "envrepo")
                 shutil.copytree(template_envrepo_path, target_envrepo_path, dirs_exist_ok=True)
-                spack.config.add("repos:[$env/envrepo]", scope=env_scope)
+                spack.config.CONFIG.add("repos:[$env/envrepo]", scope=env_scope)
 
         # Merge the original spack.yaml template back in
         # so it has the highest precedence
         for section in spack.config.SECTION_SCHEMAS.keys():
             original = original_sections.get(section, {})
-            existing = spack.config.get(section, scope=env_scope)
+            existing = spack.config.CONFIG.get(section, scope=env_scope)
             new = spack.schema.merge_yaml(existing, original)
             if existing and section in existing:
-                spack.config.set(section, new[section], env_scope)
+                spack.config.CONFIG.set(section, new[section], env_scope)
 
         with env.write_transaction():
             env.write()

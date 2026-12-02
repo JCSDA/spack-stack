@@ -16,12 +16,12 @@
 import os
 import argparse
 
-from spack.environment import active_environment
 from spack.error import SpackError
 from spack.installer import PackageInstaller
 from spack.spec import Spec
 from spack.util.executable import Executable, which
-from llnl.util.filesystem import working_dir
+from spack.util.filesystem import working_dir
+import spack.cmd
 
 parser = argparse.ArgumentParser(
     description="Fetch Go dependencies for packages in a Spack environment"
@@ -46,9 +46,7 @@ parser.add_argument(
 args = parser.parse_args()
 
 # Load the current environment
-env = active_environment()
-if not env:
-    raise SpackError("No active Spack environment")
+env = spack.cmd.require_active_env("env activate")
 
 gomodcache = os.getenv("GOMODCACHE")
 if not gomodcache:

@@ -5,7 +5,7 @@ import pytest
 
 import spack
 import spack.environment as ev
-from spack.llnl.util.filesystem import filter_file
+from spack.util.filesystem import filter_file
 import spack.main
 
 spack_stack_cmd = spack.main.SpackCommand("stack")

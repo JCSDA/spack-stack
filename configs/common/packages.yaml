@@ -1,4 +1,9 @@
 packages:
+    all:
+      # Install deprecated packages (need for py-werkzeug@0.15.3, DH 20250417)
+      deprecation:
+        allow:
+        - severity: critical
     # Virtual provider settings
     jpeg:
       require:
