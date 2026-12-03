@@ -151,6 +151,9 @@ packages:
     with open(site_packages_yaml, 'w') as f:
         f.write(packages_definition)
 
+    # Clear the spack config cache
+    spack.config.CONFIG.clear_caches()
+
     with pytest.raises(Exception) as error:
         spack_stack_cmd("check-preferred-compiler")
     # There is only one compiler mismatch for libszip.
