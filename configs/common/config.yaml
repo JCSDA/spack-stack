@@ -33,5 +33,6 @@ config:
   # Timeout in seconds for web requests (curl/urllib)
   connect_timeout: 60
 
-  # Install deprecated packages (need for py-werkzeug@0.15.3, DH 20250417)
-  deprecated: true
+  # Where locally maintained Jinja templates are stored
+  template_dirs:
+  - ${SPACK_STACK_DIR}/spack-ext/lib/spack-stack/stack/templates

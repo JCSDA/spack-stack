@@ -1,4 +1,9 @@
 packages:
+    all:
+      # Install deprecated packages (need for py-werkzeug@0.15.3, DH 20250417)
+      deprecation:
+        allow:
+        - severity: critical
     # Virtual provider settings
     jpeg:
       require:
@@ -521,6 +526,8 @@ packages:
     # NOTE: py-setuptools was pinned @73.0.1 for the py3.11 stack; removed for the
     # py3.12/numpy2 migration since modern packages (e.g. py-xarray@2025.7) require
     # py-setuptools@77.0.3:. Re-evaluate issue #3695 if setuptools duplicates recur.
+    # NOTE (DH 20261202): unified/neptune environment use py-setuptools-scm@8.2.1.
+    # cylc environment chose 7.1.0 and 9.0.2 - pin to @:7 in cylc-dev template.
     py-torch:
       require:
       - '@2.10:'
