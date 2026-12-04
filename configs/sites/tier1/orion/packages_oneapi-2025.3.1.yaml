@@ -26,7 +26,7 @@ packages:
           fortran: /apps/spack-managed-x86_64_v3-v1.0/gcc-11.3.1/intel-oneapi-compilers-2025.3.1-oxnnvyk4v5pxrvckkrvnfg3o7gx6tymj/compiler/2025.3/bin/ifx
         environment:
           prepend_path:
-            MODULEPATH: '/apps/spack-managed-x86_64_v3-v1.0/modulefiles'
+            MODULEPATH: '/apps/spack-managed-x86_64_v3-v1.0/modulefiles/Core'
   intel-oneapi-mkl:
     buildable: false
     externals:
