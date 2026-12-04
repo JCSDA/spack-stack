@@ -153,6 +153,7 @@ packages:
       - any_of:
         - '@=9.0.0b17'
         - '@=9.0.0b18'
+        - '@=9.0.0b20'
       - any_of:
         - 'fflags="-fp-model precise" cxxflags="-fp-model precise"'
         when: '%intel'
