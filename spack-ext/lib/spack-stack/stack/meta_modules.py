@@ -520,9 +520,15 @@ def setup_meta_modules():
             else:
                 compiler_alias = ALIASES[compiler.name]
 
-            # Spack mpi+compiler module hierarchy
+            # Spack mpi+compiler module hierarchy; note that the
+            # lmod directory tree contains the 7-digit hash of
+            # the MPI provider - the tcl tree does not.
+            if module_choice == "lmod":
+                mpi_version = str(mpi_provider.version) + "-" + mpi_provider.dag_hash(7)
+            else:
+                mpi_version = str(mpi_provider.version)
             modulepath_save = os.path.join(
-                module_dir, mpi_alias, str(mpi_provider.version), compiler_alias, str(compiler.version)
+                module_dir, mpi_alias, mpi_version, compiler_alias, str(compiler.version)
             )
             if not os.path.isdir(modulepath_save):
                 os.makedirs(modulepath_save)
