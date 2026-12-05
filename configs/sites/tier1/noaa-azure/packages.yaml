@@ -105,7 +105,7 @@ packages:
     - spec: openssh@9.9p1
       prefix: /usr
   # common/packages.yaml requires pkgconfig provider pkg-config;
-  # the system pkgconf is registered under that name (as on NOAA-Azure/GCloud)
+  # the system pkgconf is registered under that name (as on NOAA-AWS-Azure/GCloud)
   pkg-config:
     externals:
     - spec: pkg-config@1.7.3

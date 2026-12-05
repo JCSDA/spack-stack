@@ -6,6 +6,11 @@ packages:
     require:
     - '@1.2.13'
 
+  ufs-weather-model-env:
+    require::
+    - +kokkos
+    - +arborx
+
 # All other packages listed alphabetically
   autoconf:
     externals:
@@ -100,7 +105,7 @@ packages:
     - spec: openssh@9.9p1
       prefix: /usr
   # common/packages.yaml requires pkgconfig provider pkg-config;
-  # the system pkgconf is registered under that name (as on NOAA-Azure)
+  # the system pkgconf is registered under that name (as on NOAA-AWS-Azure/GCloud)
   pkg-config:
     externals:
     - spec: pkg-config@1.7.3
@@ -137,4 +142,3 @@ packages:
     externals:
     - spec: zip@3.0
       prefix: /usr
-

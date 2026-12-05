@@ -41,8 +41,6 @@ packages:
     externals:
     - spec: intel-oneapi-tbb@2022.3
       prefix: /pw/apps/intel/2025.3.0
-      modules:
-      - intel/2025.3.0/tbb/2022.3
   gcc:
     buildable: false
     externals:
