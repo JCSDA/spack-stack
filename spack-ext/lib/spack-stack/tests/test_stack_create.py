@@ -369,7 +369,7 @@ def test_modifypkg():
         "--env-dir", env_dir, "location", "--package-dir", "netcdf_c", output=str
     ).strip()
     assert (
-        os.path.join(spack.config.get("repos")['builtin'].replace("${SPACK_STACK_DIR}", os.getenv("SPACK_STACK_DIR")), "packages/netcdf_c") == netcdfc_spack_path
+        os.path.join(spack.config.CONFIG.get("repos")['builtin'].replace("${SPACK_STACK_DIR}", os.getenv("SPACK_STACK_DIR")), "packages/netcdf_c") == netcdfc_spack_path
     ), "Incorrect netcdf-c location in modifypkg_test"
 
 @pytest.mark.extension("stack")

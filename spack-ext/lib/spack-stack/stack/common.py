@@ -38,7 +38,7 @@ def get_preferred_compiler(config):
         - COMPILER_NAME (gcc, intel-oneapi-compilers, llvm, ..)
     """
     try:
-        preferred_compilers = config.get("packages")["fortran"]["prefer"]
+        preferred_compilers = config.CONFIG.get("packages")["fortran"]["prefer"]
     except:
         raise Exception(
             """Unable to detect preferred compiler from environment.
