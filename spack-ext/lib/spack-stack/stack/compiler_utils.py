@@ -68,12 +68,10 @@ def check_preferred_compiler():
     request a different compiler. For the latter packages, check
     that the explicitly requested compiler is being used."""
 
+    # Return the active environment object or terminate with an error
     logging.info("Configuring active spack environment ...")
-    env_dir = ev.active_environment().path
-    if not env_dir:
-        raise Exception("No active spack environment")
-    env = spack.environment.Environment(env_dir)
-    spack.environment.environment.activate(env)
+    env = spack.cmd.require_active_env("stack check-preferred-compiler")
+    env_dir = env.path
     logging.info("  ... environment directory: {}".format(env_dir))
 
     # Get all specs and determine compilers
@@ -96,7 +94,7 @@ def check_preferred_compiler():
     logging.info("  ... preferred compiler: {}".format(preferred_compiler))
 
     # Get package config to compare actual specs against the intended config
-    package_config = spack.config.get("packages")
+    package_config = spack.config.CONFIG.get("packages")
 
     logging.info("Checking all specs ...")
     errors = 0

@@ -111,9 +111,7 @@ modules:
       hash_length: 0
       all:
         autoload: direct
-        environment:
-          set:
-            '{name}_ROOT': '{prefix}'
+        template: case-preserving-root.lua
         suffixes:
           +debug: 'debug'
           build_type=Debug:  'debug'
