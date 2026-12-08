@@ -130,9 +130,7 @@ modules:
       hash_length: 0
       all:
         autoload: direct
-        environment:
-          set:
-            '{name}_ROOT': '{prefix}'
+        template: case-preserving-root.tcl
         suffixes:
           +debug: 'debug'
           build_type=Debug:  'debug'
@@ -174,6 +172,10 @@ modules:
           ^esmf@=9.0.0b18+debug ~openmp: 'esmf-9.0.0b18-debug-noopenmp'
           ^esmf@=9.0.0b18~debug +openmp: 'esmf-9.0.0b18'
           ^esmf@=9.0.0b18+debug +openmp: 'esmf-9.0.0b18-debug'
+          ^esmf@=9.0.0b20~debug ~openmp: 'esmf-9.0.0b20-noopenmp'
+          ^esmf@=9.0.0b20+debug ~openmp: 'esmf-9.0.0b20-debug-noopenmp'
+          ^esmf@=9.0.0b20~debug +openmp: 'esmf-9.0.0b20'
+          ^esmf@=9.0.0b20+debug +openmp: 'esmf-9.0.0b20-debug'
       fms:
         suffixes:
           constants=GFS: 'gfs-constants'

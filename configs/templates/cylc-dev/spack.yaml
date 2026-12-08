@@ -25,3 +25,9 @@ spack:
   - py-cylc-flow@8.6.4
   - py-cylc-uiserver@1.9.1
   - bats
+
+  packages:
+    # Avoid conflicts by pinning py-setuptools-scm to versions @:7
+    py-setuptools-scm:
+      require:
+      - '@:7'
