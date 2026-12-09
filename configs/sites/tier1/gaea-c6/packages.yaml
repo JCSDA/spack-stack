@@ -11,17 +11,10 @@ packages:
       prefix: /usr
 
 # Modifications of common packages
-  # GPUs on ursa are H100
   ufs-weather-model-env:
     require::
     - +kokkos
-
-  kokkos:
-    require:
-    - '~cuda'
-  kokkos-kernels:
-    require:
-    - '~cuda'
+    - +arborx
 
   autoconf:
     externals:
@@ -118,10 +111,6 @@ packages:
   libxaw:
     externals:
     - spec: libxaw@1.10.13
-      prefix: /usr
-  libxml2:
-    externals:
-    - spec: libxml2@2.9.7
       prefix: /usr
   lustre:
     externals:

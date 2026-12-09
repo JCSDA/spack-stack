@@ -36,15 +36,11 @@ packages:
     externals:
     - spec: intel-oneapi-mkl@2025.3
       prefix: /pw/apps/intel/2025.3.0
-      modules:
-      - intel/2025.3.0/mkl/2025.3
   intel-oneapi-tbb:
     buildable: false
     externals:
     - spec: intel-oneapi-tbb@2022.3
       prefix: /pw/apps/intel/2025.3.0
-      modules:
-      - intel/2025.3.0/tbb/2022.3
   gcc:
     buildable: false
     externals:
@@ -58,3 +54,9 @@ packages:
           cxx: /apps/spack-2024-12/linux-rocky9-x86_64/gcc-11.4.1/gcc-12.4.0-dsgnou52lpn2tus6mohdmcw5mjqmqrhj/bin/g++
           fortran: /apps/spack-2024-12/linux-rocky9-x86_64/gcc-11.4.1/gcc-12.4.0-dsgnou52lpn2tus6mohdmcw5mjqmqrhj/bin/gfortran
 
+  # qt 5.15 fails to compile with icpx (qfloat16_f16c.c redefinitions);
+  # build it with gcc as common/packages_oneapi.yaml requires per site.
+  qt:
+    require:
+    - '@5'
+    - '%c,cxx=gcc'
