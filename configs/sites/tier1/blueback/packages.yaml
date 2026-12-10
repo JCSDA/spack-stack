@@ -5,12 +5,6 @@ packages:
   bison:
     require:
       - target=zen3
-  # Same symptom as for bison, but makes no sense
-  # since gcc-runtime is an external package ...
-  # still needed to work around a Spack concretizer bug
-  gcc-runtime:
-    require:
-      - target=zen3
   cairo:
     # /usr/lib64/libgdk-x11-2.0.so: undefined reference to `cairo_xlib_surface_set_size'
     require: +X
