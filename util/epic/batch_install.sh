@@ -359,7 +359,7 @@ bootstrap_mirror_path=${SPACK_STACK_BOOTSTRAP_MIRROR}
 spack_root=${PWD}/spack
 bootstrap_tag=$(sed -n 's|^BINARY_TARBALL = ".*/download/\([^/]*\)/.*|\1|p' \
                   ${spack_root}/lib/spack/spack/cmd/bootstrap.py)
-bootstrap_hash=$(cat ${spack_root}/share/spack/bootstrap/github-actions-v2/{clingo,gnupg,patchelf}.json  | sha256sum | cut -c1-8)
+bootstrap_hash=$(cat ${spack_root}/share/spack/bootstrap/github-actions-v2/{clingo,gnupg}.json  | sha256sum | cut -c1-8)
 bootstrap_metadata_path=${bootstrap_mirror_path}/metadata/${bootstrap_tag:-unknown}-${bootstrap_hash}
 cargo_mirror_path=${SPACK_STACK_CARGO_MIRROR}
 export SPACK_CARGO_HOME=${cargo_mirror_path}

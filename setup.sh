@@ -45,8 +45,11 @@ esac
 export SPACK_STACK_DIR
 echo "Setting environment variable SPACK_STACK_DIR to ${SPACK_STACK_DIR}"
 
-# Avoid using ~/.spack directory for caching, spack repo clones, etc.
+# Avoid using ~/.spack or XDG user directories (~/.config/spack, ~/.local/{share,state}/spack, ~/.cache/spack)
 export SPACK_DISABLE_LOCAL_CONFIG=true
+export SPACK_DATA_HOME=${SPACK_STACK_DIR}/cache/data_home
+export SPACK_STATE_HOME=${SPACK_STACK_DIR}/cache/state_home
+export SPACK_CACHE_HOME=${SPACK_STACK_DIR}/cache/user_cache
 export SPACK_USER_CACHE_PATH=${SPACK_STACK_DIR}/cache/user_cache
 
 echo "Enabling shell completions for spack-stack extensions..."

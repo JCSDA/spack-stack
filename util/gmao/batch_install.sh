@@ -878,7 +878,7 @@ for compiler in "${SPACK_STACK_BATCH_COMPILERS[@]}"; do
       fi
       echo "[DRY-RUN] spack env activate -p ${env_dir}"
       if [[ "${SPACK_STACK_DISABLE_LOCKS}" == "true" ]]; then
-        echo "[DRY-RUN] generated batch script exports a job-local SPACK_USER_CONFIG_PATH with config:locks:false"
+        echo "[DRY-RUN] generated batch script exports a job-local SPACK_CONFIG_HOME/SPACK_USER_CONFIG_PATH with config:locks:false"
       fi
       if [[ "${submit_to_scheduler}" == "true" && ( "${host}" == "discover" || "${host}" == "discover-gmao" ) ]]; then
         echo "[DRY-RUN] generated batch script uses project-space paths from site config.yaml for build, test, and cache stages"
@@ -1422,6 +1422,7 @@ if [[ "${SPACK_STACK_DISABLE_LOCKS}" == "true" ]]; then
 config:
   locks: false
 LOCK_CONFIG_EOF
+  export SPACK_CONFIG_HOME="\${spack_lock_config_dir}"
   export SPACK_USER_CONFIG_PATH="\${spack_lock_config_dir}"
   # setup.sh normally disables local configuration for reproducibility. The
   # private scope above is intentionally the sole local configuration for -L.

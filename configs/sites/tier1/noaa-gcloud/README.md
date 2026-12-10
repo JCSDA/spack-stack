@@ -147,14 +147,14 @@ Notes:
 
 ## 4. Shared bootstrap mirror (once per bootstrap KEY)
 
-All spack-stack clones on the cluster share one bootstrap mirror (clingo, gnupg, patchelf). Each
+All spack-stack clones on the cluster share one bootstrap mirror (clingo, gnupg). Each
 spack release gets its own metadata folder, named by `KEY`:
 
 ```bash
 cd ${SPACK_STACK_DIR}
 BOOT=/contrib/spack-stack-rocky9/bootstrap-mirror
-KEY=$(sed -n 's|^BINARY_TARBALL = ".*/download/\([^/]*\)/.*|\1|p' spack/lib/spack/spack/cmd/bootstrap.py)-$(cat spack/share/spack/bootstrap/github-actions-v2/{clingo,gnupg,patchelf}.json | sha256sum | cut -c1-8)
-echo "BOOT=${BOOT}  KEY=${KEY}"       # expect KEY=v2.2-f22c166f
+KEY=$(sed -n 's|^BINARY_TARBALL = ".*/download/\([^/]*\)/.*|\1|p' spack/lib/spack/spack/cmd/bootstrap.py)-$(cat spack/share/spack/bootstrap/github-actions-v2/{clingo,gnupg}.json | sha256sum | cut -c1-8)
+echo "BOOT=${BOOT}  KEY=${KEY}"       # expect KEY=v2.2-6013d707
 
 # Rust packages need a cargo home on /contrib
 export SPACK_CARGO_HOME=/contrib/spack-stack-rocky9/cargo-mirror
@@ -212,8 +212,8 @@ Expected result:
 
 ```
 ${BOOT}/bootstrap_cache/
-${BOOT}/metadata/v2.2-f22c166f/sources/metadata.yaml
-${BOOT}/metadata/v2.2-f22c166f/binaries/{metadata.yaml,clingo.json,gnupg.json,patchelf.json}
+${BOOT}/metadata/v2.2-6013d707/sources/metadata.yaml
+${BOOT}/metadata/v2.2-6013d707/binaries/{metadata.yaml,clingo.json,gnupg.json}
 ```
 
 ## 5. Pass 1: build from source (`ue-<compiler>-build`)
@@ -249,7 +249,7 @@ spack bootstrap list | grep -A3 "local-"
 spack bootstrap add --trust local-sources  ${BOOT}/metadata/${KEY}/sources
 spack bootstrap add --trust local-binaries ${BOOT}/metadata/${KEY}/binaries
 
-spack config get bootstrap | grep metadata   # both entries under .../metadata/v2.2-f22c166f/
+spack config get bootstrap | grep metadata   # both entries under .../metadata/v2.2-6013d707/
 spack bootstrap list | head                   # local-binaries and local-sources at the top, trusted
 spack bootstrap now 2>&1 | tee ${ENV}/log.bootstrap.001
 spack bootstrap status
@@ -257,7 +257,7 @@ spack bootstrap status
 
 Run the `add` commands with the environment active, so they go into its `spack.yaml`. Without an
 active environment, they go into a shared scope that every environment uses. `spack bootstrap now`
-should report clingo, gnupg and patchelf coming from `local-binaries`, not from GitHub or a source
+should report clingo and gnupg coming from `local-binaries`, not from GitHub or a source
 build.
 
 ### 5.3 Concretize, then fill the source and cargo mirrors
@@ -289,7 +289,7 @@ Check before installing (environment active):
 spack env status                                   # ue-<compiler>-build
 spack mirror list                                  # local-source / local-binary point to SRC / BIN
 spack config get config | grep padded_length       # padded_length: 200
-spack config get bootstrap | grep metadata         # .../metadata/v2.2-f22c166f/...
+spack config get bootstrap | grep metadata         # .../metadata/v2.2-6013d707/...
 grep -n "LD_LIBRARY_PATH" ${SPACK_STACK_DIR}/repos/builtin/repos/spack_repo/builtin/packages/gdal/package.py   # commented out (section 3)
 git -C ${SPACK_STACK_DIR}/repos/builtin status --short    # gdal (and, for X11 Option C, imagemagick) modified
 ```
@@ -377,8 +377,8 @@ spack stack create env --name=${ENVNAME} --site=noaa-gcloud --compiler=${COMPILE
     --template=unified-dev --dir=envs --treat-warnings-as-errors 2>&1 | tee log.${ENVNAME}.create.001
 
 BOOT=/contrib/spack-stack-rocky9/bootstrap-mirror
-KEY=$(sed -n 's|^BINARY_TARBALL = ".*/download/\([^/]*\)/.*|\1|p' spack/lib/spack/spack/cmd/bootstrap.py)-$(cat spack/share/spack/bootstrap/github-actions-v2/{clingo,gnupg,patchelf}.json | sha256sum | cut -c1-8)
-echo "BOOT=${BOOT}  KEY=${KEY}"       # expect KEY=v2.2-f22c166f
+KEY=$(sed -n 's|^BINARY_TARBALL = ".*/download/\([^/]*\)/.*|\1|p' spack/lib/spack/spack/cmd/bootstrap.py)-$(cat spack/share/spack/bootstrap/github-actions-v2/{clingo,gnupg}.json | sha256sum | cut -c1-8)
+echo "BOOT=${BOOT}  KEY=${KEY}"       # expect KEY=v2.2-6013d707
 
 spack env activate -p envs/${ENVNAME}
 spack bootstrap list | grep -A3 "local-"     # remove existing local-* entries first, as in 5.2
