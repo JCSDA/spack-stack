@@ -3,6 +3,10 @@ packages:
     require:
     - any_of: ['%gcc@=14.3.0']
       when: '%gcc'
+    # New Spack concretizer is stubborn and wants
+    # to build several packages for zen3, no matter
+    # what - ok because gcc is not about performance
+    - target=zen3
   mpi:
     buildable: false
     require:
