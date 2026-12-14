@@ -1,5 +1,10 @@
 packages:
   # Modification of common packages
+  # Spack wants to build bison for zen3 and zen4
+  # and doesn't want to let go of the zen3 version
+  bison:
+    require:
+      - target=zen3
   cairo:
     # /usr/lib64/libgdk-x11-2.0.so: undefined reference to `cairo_xlib_surface_set_size'
     require: +X

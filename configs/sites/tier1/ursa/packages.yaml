@@ -13,19 +13,10 @@ packages:
     require::
     - +kokkos
     - +arborx
-
-  # GPUs on ursa are H100
-  # add: '+cuda cuda_arch=90' to kokkos / kokkos-kernels / arborx if building with CUDA support
-  # add: '+wrapper' to kokkos
-  kokkos:
-    require:
-    - '%cxx=gcc'
-  kokkos-kernels:
-    require:
-    - '%cxx=gcc'
-  arborx:
-    require:
-    - '%cxx=gcc'
+ 
+# For GPU support on Ursa: GPUs are H100
+# add: '+cuda cuda_arch=90' to kokkos / kokkos-kernels / arborx if building with CUDA support
+# add: '+wrapper' to kokkos
 
 # All other packages listed alphabetically
   autoconf:
@@ -60,13 +51,6 @@ packages:
     externals:
     - spec: doxygen@1.11.0+graphviz~mscgen
       prefix: /apps/spack-2024-12/linux-rocky9-x86_64/gcc-11.4.1/doxygen-1.11.0-dbhxblaakcrhvmlrbgixvapnagjb2vkx
-  ecflow:
-    buildable: False
-    externals:
-    - spec: ecflow@5.11.4
-      prefix: /apps/spack-2024-12/linux-rocky9-x86_64/gcc-11.4.1/ecflow-5.11.4-a5ggcmayx6yesbqgbacifgvkstamchoy
-      modules:
-      - ecflow/5.11.4
   file:
     externals:
     - spec: file@5.39
