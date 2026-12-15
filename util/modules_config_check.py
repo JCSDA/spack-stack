@@ -25,7 +25,9 @@ for lmod_or_tcl in ("lmod", "tcl"):
 del(modules["lmod"]["modules"]["default"]["LMOD_OR_TCL"]["core_compilers"])
 del(modules["lmod"]["modules"]["default"]["LMOD_OR_TCL"]["hierarchy"])
 del(modules["lmod"]["modules"]["default"]["LMOD_OR_TCL"]["projections"])
+del(modules["lmod"]["modules"]["default"]["LMOD_OR_TCL"]["all"]["template"])
 del(modules["tcl"]["modules"]["default"]["LMOD_OR_TCL"]["projections"])
+del(modules["tcl"]["modules"]["default"]["LMOD_OR_TCL"]["all"]["template"])
 
 # If sections mismatch, print a diff of the whole configuration
 dump_lmod = syaml.dump_config(modules["lmod"]).split("\n")

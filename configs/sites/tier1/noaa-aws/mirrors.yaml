@@ -1,0 +1,7 @@
+mirrors:
+  local-source:
+    url: file:///contrib/spack-stack-rocky9/source-cache
+    binary: false
+  local-binary:
+    url: file:///contrib/spack-stack-rocky9/build-cache
+    source: false

@@ -37,6 +37,9 @@ case $hostname in
   *Orion*)
     . ${SPACK_STACK_DIR}/configs/sites/tier1/orion/setup.sh
     ;;
+  *raider*)
+    . ${SPACK_STACK_DIR}/configs/sites/tier2/raider/setup.sh
+    ;;
   *wheat*)
     . ${SPACK_STACK_DIR}/configs/sites/tier2/wheat/setup.sh
     ;;
@@ -56,6 +59,18 @@ echo "Sourcing spack environment ${SPACK_STACK_DIR}/spack/share/spack/setup-env.
 
 # Avoid using ~/.spack directory for bootstraping
 echo "Changing bootstrap path to $(spack bootstrap root '$spack/bootstrap')"
+
+echo "Enabling the spack-stack extension"
+spack config --scope defaults add 'config:extensions:${SPACK_STACK_DIR}/spack-ext/lib/spack-stack'
+
+echo "Configuring Spack repositories for spack-stack"
+SPACK_REPOS_CONFIG="${SPACK_ROOT}/etc/spack/repos.yaml"
+mkdir -p "$(dirname "${SPACK_REPOS_CONFIG}")"
+cat > "${SPACK_REPOS_CONFIG}" <<EOF
+repos:
+  builtin: ${SPACK_STACK_DIR}/repos/builtin/repos/spack_repo/builtin
+  spack_stack: ${SPACK_STACK_DIR}/repos/spack_stack/spack_repo/spack_stack
+EOF
 
 # Get the current hash of the spack-stack code
 export SPACK_STACK_HASH=`cd $SPACK_STACK_DIR && git rev-parse --short HEAD`

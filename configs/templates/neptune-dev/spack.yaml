@@ -22,12 +22,12 @@ spack:
 
   specs:
   - dev-utils-env
-  - neptune-env ~debug +openmp +espc +ncview ^esmf@=9.0.0b18
-  - neptune-env +debug +openmp +espc +ncview ^esmf@=9.0.0b18
-  - neptune-env ~debug ~openmp +espc +ncview ^esmf@=9.0.0b18
-  - neptune-env +debug ~openmp +espc +ncview ^esmf@=9.0.0b18
-  - neptune-python-env +gittools +lis-ncoda-utils ^neptune-env ~debug +openmp +espc +ncview ^esmf@=9.0.0b18
-  - jedi-neptune-env +adp +sdp +jedi              ^neptune-env ~debug +openmp +espc +ncview ^esmf@=9.0.0b18
+  - neptune-env ~debug +openmp +espc +ncview ^esmf@=9.0.0b20
+  - neptune-env +debug +openmp +espc +ncview ^esmf@=9.0.0b20
+  - neptune-env ~debug ~openmp +espc +ncview ^esmf@=9.0.0b20
+  - neptune-env +debug ~openmp +espc +ncview ^esmf@=9.0.0b20
+  - neptune-python-env +gittools +lis-ncoda-utils ^neptune-env ~debug +openmp +espc +ncview ^esmf@=9.0.0b20
+  - jedi-neptune-env +adp +sdp +jedi              ^neptune-env ~debug +openmp +espc +ncview ^esmf@=9.0.0b20
 
   packages:
     # Turn on python variant for esmf

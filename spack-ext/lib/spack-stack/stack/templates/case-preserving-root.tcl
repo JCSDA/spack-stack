@@ -1,0 +1,8 @@
+{# Inherit the complete standard Spack Tcl module template. #}
+{% extends "modules/modulefile.tcl" %}
+
+{# Add the case-preserving ROOT variable at the end of the module. #}
+{% block footer %}
+{{ super() }}
+setenv {{ spec.name | replace("-", "_") }}_ROOT { {{- spec.prefix -}} }
+{% endblock %}
