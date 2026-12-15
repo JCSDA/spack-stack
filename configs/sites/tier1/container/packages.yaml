@@ -27,9 +27,6 @@ packages:
     require: ['@9:']
   pixman:
     variants: +pic
-  py-awscrt:
-    require:
-    - "@0.19.19"
   py-botocore:
     require:
     - "@1.34.162"
