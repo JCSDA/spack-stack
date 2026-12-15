@@ -1,0 +1,34 @@
+packages:
+  all:
+    require:
+    - any_of: ['%gcc@=13.3.1']
+      when: '%gcc'
+  mpi:
+    buildable: false
+    require:
+    - openmpi@4.1.8
+  gcc:
+    buildable: false
+    externals:
+    - spec: gcc@13.3.1 languages:='c,c++,fortran'
+      prefix: /opt/rh/gcc-toolset-13/root/usr
+      modules:
+      - gcc/13.3
+      extra_attributes:
+        compilers:
+          c: /opt/rh/gcc-toolset-13/root/usr/bin/gcc
+          cxx: /opt/rh/gcc-toolset-13/root/usr/bin/g++
+          fortran: /opt/rh/gcc-toolset-13/root/usr/bin/gfortran
+  openmpi:
+    buildable: false
+    externals:
+    - spec: openmpi@4.1.8 ~internal-hwloc +two_level_namespace
+      prefix: /p/app/penguin/openmpi/4.1.8/gcc-13.3.1
+      modules:
+      - mpi/penguin/openmpi/4.1.8/gcc-13.3.1
+      - slurm
+      #extra_attributes:
+      #  environment:
+      #    set:
+      #      OMPI_MCA_coll: "^hcoll,cuda"
+      #      OMPI_MCA_pml: "ucx"
