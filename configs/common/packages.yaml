@@ -146,6 +146,8 @@ packages:
     eigen:
       require:
       - '@3.4.0'
+      # LINK TO ISSUE HERE
+      - "max_align_bytes=16"
     # Attention - when updating the version also check the common modules.yaml
     # config and update the projections for lmod/tcl.
     # Also, check the acorn and derecho site configs which have esmf modifications.
