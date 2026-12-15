@@ -13,12 +13,12 @@ packages:
     buildable: False
     externals:
     - spec: cray-mpich@9.2.0
-      prefix: /sw/gaea-c7/spack/envs/env_26.06/opt/intel-oneapi-compilers-2025.3.1/cray-mpich-9.2.0-lijx55dkid53jsvrnyfmzcy3i43cbqga
+      prefix: /sw/gaea-c7/spack/envs/env_26.06/opt/intel-oneapi-compilers-2025.3.1/cray-mpich-9.2.0-fupk6i7xvprupy7tjsqc3ipubj57sfgc
       modules:
       - Core/26.06
+      - libfabric/2.5.1
       - oneapi/2025.3.1
       - cray-mpich/9.2.0
-      - libfabric/2.5.1
   intel-oneapi-compilers:
     buildable: False
     externals:
@@ -32,19 +32,15 @@ packages:
           c: /sw/gaea-c7/oneapi/2025.3.1/2025.3/bin/icx
           cxx: /sw/gaea-c7/oneapi/2025.3.1/2025.3/bin/icpx
           fortran: /sw/gaea-c7/oneapi/2025.3.1/2025.3/bin/ifx
-        environment:
-          prepend_path:
-            LD_LIBRARY_PATH: "/opt/cray/pe/libsci/25.03.0/INTEL/2025.0/x86_64/lib:\
-              /usr/lib/gcc/x86_64-redhat-linux/11:\
-              /sw/gaea-c7/spack/envs/env_26.06/opt/intel-oneapi-compilers-2025.3.1/cray-mpich-9.2.0-lijx55dkid53jsvrnyfmzcy3i43cbqga/lib"
   intel-oneapi-mkl:
     buildable: False
     externals:
     - spec: intel-oneapi-mkl@2025.3.1
-      prefix: /sw/gaea-c7/spack/envs/env_26.06/opt/intel-oneapi-compilers-2025.3.1/intel-oneapi-mkl-2025.3.1-xxdwsuy4jxt34coagmd66yhi33u2fy6v
+      prefix: /sw/gaea-c7/oneapi/2025.3.1
       modules:
       - Core/26.06
       - oneapi/2025.3.1
+
   gcc:
     buildable: False
     externals:
@@ -58,6 +54,13 @@ packages:
           c: /sw/gaea-c7/gcc/16.1.0/bin/gcc
           cxx: /sw/gaea-c7/gcc/16.1.0/bin/g++
           fortran: /sw/gaea-c7/gcc/16.1.0/bin/gfortran
-        environment: 
+        environment:
           set:
             PE_GCC_EXTERNAL: native
+          # gcc-built packages (e.g. nco) link against oneAPI-built netcdf/hdf5,
+          # which pull in libmpi_intel.so -> libfabric.so and Intel runtime libs.
+          prepend_path:
+            LD_LIBRARY_PATH: "/sw/gaea-c7/spack/envs/env_26.06/opt/gcc-11.5.0/libfabric-2.5.1/lib:\
+           /sw/gaea-c7/oneapi/2025.3.1/2025.3/lib:\
+           /sw/gaea-c7/spack/envs/env_26.06/opt/intel-oneapi-compilers-2025.3.1/cray-mpich-9.2.0-fupk6i7xvprupy7tjsqc3ipubj57sfgc/lib"
+
