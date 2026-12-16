@@ -37,6 +37,9 @@ case $hostname in
   *Orion*)
     . ${SPACK_STACK_DIR}/configs/sites/tier1/orion/setup.sh
     ;;
+  *raider*)
+    . ${SPACK_STACK_DIR}/configs/sites/tier2/raider/setup.sh
+    ;;
   *wheat*)
     . ${SPACK_STACK_DIR}/configs/sites/tier2/wheat/setup.sh
     ;;

@@ -1,0 +1,50 @@
+# Template for the JEDI CI containers (fv3-jedi and mpas-jedi)
+#
+# Builds the modules that load_jedi_bundle_env loads in the container images.
+# CRTM is left out: jedi-bundle builds its own, and crtm-fix alone is ~12 GB.
+#
+spack:
+  concretizer:
+    unify: when_possible
+
+  view: false
+  include: []
+
+  specs:
+  - base-env
+  - ewok-env
+  - jedi-fv3-env
+  - jedi-mpas-env
+  - jedi-python-env
+
+  - awscli-v2
+  - ip
+  - py-cartopy
+  - py-fortranformat
+  - py-matplotlib
+  - py-pyproj
+
+  # JEDI CI tooling
+  - jq
+  - py-ansi2html
+  - py-pygithub
+
+  - esmf@=9.0.0b17
+
+  packages:
+    # Turn on python variant for esmf
+    esmf:
+      require:
+      - +python
+    # Avoid duplicate builds of parallelio +pnetcdf and ~pnetcdf
+    parallelio:
+      require:
+      - +pnetcdf
+    # Keep the unified-dev versions. With fewer specs the concretizer picks
+    # newer/older ones (setuptools-scm 9.2.2, attrs 22.2.0 with oneAPI).
+    py-setuptools-scm:
+      require:
+      - '@8.2.1'
+    py-attrs:
+      require:
+      - '@26.1.0'
