@@ -146,7 +146,7 @@ packages:
     eigen:
       require:
       - '@3.4.0'
-      # LINK TO ISSUE HERE
+      # https://github.com/spack/spack-packages/issues/8357
       - "max_align_bytes=16"
     # Attention - when updating the version also check the common modules.yaml
     # config and update the projections for lmod/tcl.
