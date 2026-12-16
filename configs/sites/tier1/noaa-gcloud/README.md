@@ -3,10 +3,15 @@
 These steps install the spack-stack 2.2.0 `unified-dev` environments on a
 ParallelWorks NOAA-GCloud (GCP) Rocky 9 cluster:
 
-| Environment          | Compiler                  | MPI                           |
-|----------------------|---------------------------|-------------------------------|
+| Environment | Compiler | MPI |
+|---|---|---|
 | `ue-oneapi-2025.3.0` | intel-oneapi-compilers 2025.3.0 | intel-oneapi-mpi 2021.17 |
-| `ue-gcc-12.4.0`      | gcc 12.4.0                | openmpi 4.1.6                 |
+| `ue-gcc-12.4.0` | gcc 12.4.0 | openmpi 4.1.6 |
+
+Installed environments (full paths):
+
+- `/contrib/spack-stack-rocky9/spack-stack-2.2.0/envs/ue-oneapi-2025.3.0`
+- `/contrib/spack-stack-rocky9/spack-stack-2.2.0/envs/ue-gcc-12.4.0`
 
 Each compiler takes two passes:
 
@@ -19,13 +24,19 @@ install path.
 
 Paths used below:
 
-| Item                    | Path                                                 |
-|-------------------------|------------------------------------------------------|
-| spack-stack clone       | `/contrib/spack-stack-rocky9/spack-stack-2.2.0`      |
-| Bootstrap mirror        | `/contrib/spack-stack-rocky9/bootstrap-mirror`       |
-| Source mirror           | `/contrib/spack-stack-rocky9/source-cache`           |
-| Binary cache            | `/contrib/spack-stack-rocky9/build-cache`            |
-| Cargo (Rust) mirror     | `/contrib/spack-stack-rocky9/cargo-mirror`           |
+| Item | Path |
+|---|---|
+| spack-stack clone | `/contrib/spack-stack-rocky9/spack-stack-2.2.0` |
+| Bootstrap mirror | `/contrib/spack-stack-rocky9/bootstrap-mirror` |
+| Source mirror | `/contrib/spack-stack-rocky9/source-cache` |
+| Binary cache | `/contrib/spack-stack-rocky9/build-cache` |
+| Cargo (Rust) mirror | `/contrib/spack-stack-rocky9/cargo-mirror` |
+
+The source mirror and binary cache paths come from `configs/sites/tier1/noaa-gcloud/mirrors.yaml`.
+
+The oneAPI compiler and MPI are installed under `/pw/apps/intel/2025.3.0`, and gcc 12.4.0 and
+openmpi 4.1.6 under `/apps/spack-2024-12/linux-rocky9-x86_64` (see `packages_oneapi-2025.3.0.yaml`
+and `packages_gcc-12.4.0.yaml`).
 
 ## 1. One-time system setup (needs sudo)
 
@@ -170,7 +181,7 @@ ls ${BOOT} ${BOOT}/metadata 2>/dev/null
 
 - `${BOOT}/metadata/${KEY}/` exists: another install already created it. Skip to section 5.
 - Only an untagged `metadata/{sources,binaries}` exists: leave it alone, because older environments
-  may point to it. Continue with 5.
+  may point to it. Continue with 4.2.
 - Nothing exists: continue with 4.2.
 
 ### 4.2 Create the bootstrap mirror in a temporary folder (no environment active)
@@ -210,11 +221,15 @@ Use `rsync -a` **without** `--delete`. `bootstrap_cache/` is shared and its file
 checksum and name, so new files are only added and the entries older releases rely on stay in place.
 Expected result:
 
-```
+```text
 ${BOOT}/bootstrap_cache/
 ${BOOT}/metadata/v2.2-f22c166f/sources/metadata.yaml
 ${BOOT}/metadata/v2.2-f22c166f/binaries/{metadata.yaml,clingo.json,gnupg.json,patchelf.json}
 ```
+
+For a later spack-stack release, repeat this section in the new clone. If the new `KEY` is
+different, a new `metadata/<KEY>/` folder is created next to the old one and the old environments
+keep working. If it is the same, 4.1 sends you straight to section 5.
 
 ## 5. Pass 1: build from source (`ue-<compiler>-build`)
 
@@ -281,6 +296,9 @@ cd ${SPACK_STACK_DIR}
 ./util/fetch_cargo_deps.py 2>&1 | tee ${ENV}/log.fetch-cargo-deps.001
 ```
 
+To start over in an environment that was installed before, remove the old install first:
+`rm -rf ${ENV}/install ${ENV}/modules`.
+
 ### 5.4 Install
 
 Check before installing (environment active):
@@ -341,6 +359,11 @@ already concretized; it doesn't add a new root. It works in the other order too.
 depend on it. You can then run `ac_cv_have_x='have_x=no' spack install --verbose --no-cache imagemagick`
 and finish with a plain `spack install`.
 
+If pass 1 has to be run again in a new build environment (for example `ue-oneapi-2025.3.0-build2`
+after changing the site config), and packages from the earlier attempt are already in the binary
+cache, run `spack install --verbose --jobs=8` without `--no-cache`. Spack then takes unchanged
+packages from the cache and builds only the rest.
+
 ### 5.5 Push to the mirrors and generate modules
 
 ```bash
@@ -355,7 +378,8 @@ spack env deactivate
 
 ## 6. Pass 2: install the final environment from the binary cache (`ue-<compiler>`)
 
-Log in with a new terminal and repeat for each compiler.
+You may now log in from a new terminal, so that no settings from pass 1 are left in the shell.
+Repeat this section for each compiler.
 
 ### 6.1 Create the environment and register the bootstrap mirror
 
@@ -389,12 +413,16 @@ spack bootstrap now 2>&1 | tee ${ENV}/log.bootstrap.001
 spack bootstrap status
 ```
 
+Check that the GDAL fix from section 3 (and, for X11 Option C, the imagemagick edit) is still in
+place (`git -C repos/builtin status --short`).
+
 ### 6.2 Concretize and install from the binary cache only
 
 ```bash
 spack mirror list
 spack config add config:install_tree:padded_length:200
 spack concretize --force --fresh 2>&1 | tee ${ENV}/log.concretize.001
+spack find -c                         # what is concretized / to be installed
 
 nohup bash -c "
   date > ${ENV}/log.install.start.1
@@ -414,13 +442,11 @@ same clone, with the same site config and the same recipe edits (sections 1.2 an
 
 ### 6.3 Generate modules
 
-Check that the GDAL fix from section 3 is still in place. Then:
-
 ```bash
 cat ${ENV}/log.install.end.1                         # exit status: 0
 spack module lmod refresh --delete-tree -y 2>&1 | tee ${ENV}/log.lmod-refresh.001
 spack stack setup-meta-modules 2>&1 | tee ${ENV}/log.setup-meta-modules.001
-spack find -c -L > ${ENV}/spack.find.c.L_${COMPILER}.txt
+spack find -c -L > ${ENV}/spack.find.c.L_${COMPILER}.txt   # record of what was installed
 spack env deactivate
 ```
 
@@ -433,9 +459,8 @@ module purge
 module use /contrib/spack-stack-rocky9/spack-stack-2.2.0/envs/ue-oneapi-2025.3.0/modules/Core
 module load stack-intel-oneapi-compilers/2025.3.0
 module load stack-intel-oneapi-mpi/2021.17
-module load jasper libpng netcdf-c netcdf-fortran parallelio esmf fms bacio crtm g2 g2tmpl ip w3emc gftl-shared mapl nemsio sfcio sigio w3nco wrf-io wgrib2 scotch
+module load jasper libpng netcdf-c netcdf-fortran parallelio esmf fms bacio crtm g2 g2tmpl ip w3emc gftl-shared mapl nemsio sfcio sigio w3nco wrf-io wgrib2 scotch kokkos arborx
 module list
-module avail esmf mapl kokkos arborx
 ```
 
 ### 7.2 ue-gcc-12.4.0
@@ -445,9 +470,8 @@ module purge
 module use /contrib/spack-stack-rocky9/spack-stack-2.2.0/envs/ue-gcc-12.4.0/modules/Core
 module load stack-gcc/12.4.0
 module load stack-openmpi/4.1.6
-module load jasper libpng netcdf-c netcdf-fortran parallelio esmf fms bacio crtm g2 g2tmpl ip w3emc gftl-shared mapl nemsio sfcio sigio w3nco wrf-io wgrib2 scotch
+module load jasper libpng netcdf-c netcdf-fortran parallelio esmf fms bacio crtm g2 g2tmpl ip w3emc gftl-shared mapl nemsio sfcio sigio w3nco wrf-io wgrib2 scotch kokkos arborx
 module list
-module avail esmf mapl kokkos arborx
 ```
 
 ### 7.3 Check GDAL, imagemagick and ncview (either environment)
