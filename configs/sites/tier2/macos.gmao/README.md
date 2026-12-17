@@ -98,9 +98,9 @@ The `batch_install.sh` script automates environment creation, local mirror setup
 
 ### Compiler Selection and Auto-Detection
 
-By default, `batch_install.sh` builds the `gcc@=15.3.0` stack.
+By default, `batch_install.sh` builds `gcc@=15.3.0` and `gcc@=16.2.0`, plus auto-detected Homebrew `flang` and NAG if installed.
 
-The script will automatically detect your currently active version of Apple Clang (e.g. `apple-clang@21.0.0`) and substitute it into the templates. If the NAG Fortran compiler (`nagfor`) is found in your `PATH`, the script will automatically detect its version as well and add it to the build queue (e.g., `nag@=7.2.7243`).
+The script will automatically detect your currently active version of Apple Clang (e.g. `apple-clang@21.0.0`) and Homebrew LLVM Flang (e.g. `clang@=23.1.7`, if installed) and substitute them into the templates. If the NAG Fortran compiler (`nagfor`) is found in your `PATH`, the script will automatically detect its version as well and add it to the build queue (e.g., `nag@=7.2.7243`).
 
 If your NAG compiler is installed in a non-standard location and not in your `PATH`, you can explicitly provide its path using the `-N` flag:
 
@@ -114,7 +114,7 @@ If you want to explicitly override the compilers built by the script entirely, u
 ./util/gmao/batch_install.sh -C "gcc@=15.3.0,nag@=7.2.7243" -m local -H macos.gmao -e
 ```
 
-*Note: For every compiler you specify, you must have a corresponding `packages_<compiler_name>-<version>.yaml.template` file in this site directory.*
+*Note: For every compiler you specify, you must have a corresponding `packages_<compiler_name>-<version>.yaml.template` (or version-templated `packages_<compiler_name>.yaml.template`, such as `packages_clang.yaml.template` or `packages_nag.yaml.template`) file in this site directory.*
 
 ### First run
 
@@ -126,7 +126,7 @@ On a new machine, use `-u` to populate private bootstrap, source, and Cargo mirr
 
 - `-m local`: Performs a one-step workstation install. It reuses matching packages from the local cache, builds missing packages in the final environment, publishes the resulting binaries to the local cache, and generates modules and meta-modules when complete.
 - `-H macos.gmao`: Overrides hostname detection. This is required to force the script to use this specific generic macOS site, avoiding issues where VPNs or routers mask the real hostname.
-- `-u`: Updates and populates the private bootstrap, source, and Cargo mirrors.
+- `-u`: Updates and populates the private source, Cargo, and per-Spack-release bootstrap mirror metadata (`metadata/<tag>-<hash>/`). Needed on a new machine or after a `spack` submodule bump; omitting `-u` preserves `spack/bootstrap`.
 
 Use `-e` only to resume an existing environment after a failed or interrupted installation.
 
@@ -231,7 +231,7 @@ cd envs/ge-gcc-15.3.0
 spack env activate -p .
 ```
 
-> **Note:** If you are building or debugging a different compiler stack, be sure to `cd` into that specific environment directory instead (e.g., `envs/ge-nag-7.2.7243` or `envs/ge-clang-23.1.2`).
+> **Note:** If you are building or debugging a different compiler stack, be sure to `cd` into that specific environment directory instead (e.g., `envs/ge-nag-7.2.7243` or `envs/ge-clang-23.1.7`).
 
 > **Important:** Run this in *every* terminal where you plan to run Spack commands for this environment.
 

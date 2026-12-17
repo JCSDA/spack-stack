@@ -401,11 +401,18 @@ case ${SPACK_STACK_BATCH_HOST} in
       export MAC_GMAO_NAG_PREFIX=$(dirname $(dirname "${MAC_GMAO_NAG_PATH}"))
     fi
 
+    # Auto-detect Homebrew LLVM Flang version
+    if command -v flang &> /dev/null; then
+      export MAC_GMAO_FLANG_VERSION=$(flang --version 2>&1 | head -n1 | sed -E 's/.*version ([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
+    fi
+
     # Note: clang (aka flang) is on hold for macOS until we move to
     # 1. FMS 2025 (for GEOS purposes)
     # 2. ESMF PR https://github.com/esmf-org/esmf/pull/558 is merged and released/tagged
-    SPACK_STACK_BATCH_COMPILERS=("gcc@=15.3.0" "gcc@=16.2.0" "clang@=23.1.2")
-    #SPACK_STACK_BATCH_COMPILERS=("gcc@=15.3.0" "gcc@=16.2.0" )
+    SPACK_STACK_BATCH_COMPILERS=("gcc@=15.3.0" "gcc@=16.2.0")
+    if [[ -n "${MAC_GMAO_FLANG_VERSION:-}" ]]; then
+      SPACK_STACK_BATCH_COMPILERS+=("clang@=${MAC_GMAO_FLANG_VERSION}")
+    fi
     if [[ -n "${MAC_GMAO_NAG_VERSION}" ]]; then
       SPACK_STACK_BATCH_COMPILERS+=("nag@=${MAC_GMAO_NAG_VERSION}")
     fi
@@ -678,6 +685,16 @@ fi
 host=${SPACK_STACK_BATCH_HOST}
 module_choice=${SPACK_STACK_MODULE_CHOICE}
 bootstrap_mirror_path=${SPACK_STACK_BOOTSTRAP_MIRROR}
+# Per-release bootstrap metadata directory, so different spack versions don't overwrite each other
+spack_root=${PWD}/spack
+bootstrap_tag=$(sed -n 's|^BINARY_TARBALL = ".*/download/\([^/]*\)/.*|\1|p' \
+                  ${spack_root}/lib/spack/spack/cmd/bootstrap.py)
+if command -v sha256sum &> /dev/null; then
+  bootstrap_hash=$(LC_ALL=C cat ${spack_root}/share/spack/bootstrap/github-actions-v2/*.json | sha256sum | cut -c1-8)
+else
+  bootstrap_hash=$(LC_ALL=C cat ${spack_root}/share/spack/bootstrap/github-actions-v2/*.json | shasum -a 256 | cut -c1-8)
+fi
+bootstrap_metadata_path=${bootstrap_mirror_path}/metadata/${bootstrap_tag:-unknown}-${bootstrap_hash}
 cargo_mirror_path=${SPACK_STACK_CARGO_MIRROR}
 export SPACK_CARGO_HOME=${cargo_mirror_path}
 
@@ -857,7 +874,8 @@ for compiler in "${SPACK_STACK_BATCH_COMPILERS[@]}"; do
       echo "--------------------------------------------------------------------------------"
       if [[ "${update_bootstrap_mirror}" == "true"* ]]; then
         echo "[DRY-RUN] spack bootstrap mirror --binary-packages ${PWD}/tmp-bootstrap-mirror"
-        echo "[DRY-RUN] rsync -a ${PWD}/tmp-bootstrap-mirror/ ${bootstrap_mirror_path}/"
+        echo "[DRY-RUN] rsync -a ${PWD}/tmp-bootstrap-mirror/bootstrap_cache/ ${bootstrap_mirror_path}/bootstrap_cache/"
+        echo "[DRY-RUN] rsync -a ${PWD}/tmp-bootstrap-mirror/metadata/ ${bootstrap_metadata_path}/"
         echo "[DRY-RUN] spack buildcache update-index ${bootstrap_mirror_path}/bootstrap_cache"
         update_bootstrap_mirror="false"
       fi
@@ -887,7 +905,7 @@ for compiler in "${SPACK_STACK_BATCH_COMPILERS[@]}"; do
         echo "[DRY-RUN] spack external find --not-buildable autoconf automake bash cmake cvs doxygen gawk git-lfs groff libtool ninja npm subversion swig texinfo"
         echo "[DRY-RUN] generating spack-macos-externals.yaml and applying with 'spack config add -f'"
       fi
-      echo "[DRY-RUN] spack bootstrap list  # add local-sources and local-binaries if missing"
+      echo "[DRY-RUN] spack bootstrap list  # add local-sources and local-binaries from ${bootstrap_metadata_path} if missing"
       if [[ "${update_build_cache}" == "true" || ( "${host}" == "macos.gmao" && "${publish_build_cache}" == "true" ) ]]; then
         if [[ "${host}" == "macos.gmao" ]]; then
           echo "[DRY-RUN] spack config add config:install_tree:padded_length:256"
@@ -1086,7 +1104,7 @@ for compiler in "${SPACK_STACK_BATCH_COMPILERS[@]}"; do
     module li
 
     source setup.sh
-    if [[ "${first_pass}" == "true" ]]; then
+    if [[ "${first_pass}" == "true" && "${update_bootstrap_mirror}" == "true"* ]]; then
       spack clean -a
     else
       # Don't remove software and configuration needed to bootstrap Spack
@@ -1100,7 +1118,13 @@ for compiler in "${SPACK_STACK_BATCH_COMPILERS[@]}"; do
       echo "Creating bootstrap mirror ${tmp_bootstrap_mirror_path} ..."
       rm -fr ${tmp_bootstrap_mirror_path}
       spack bootstrap mirror --binary-packages ${tmp_bootstrap_mirror_path} 2>&1 | tee ${SPACK_STACK_DIR}/logs/log.bootstrap-mirror.${LOG_TIMESTAMP}
-      rsync -a ${tmp_bootstrap_mirror_path}/ ${bootstrap_mirror_path}/
+      # Shared cache (files stored by checksum/name); metadata goes to a per-release dir
+      mkdir -p ${bootstrap_mirror_path}/bootstrap_cache ${bootstrap_metadata_path}
+      rsync -a ${tmp_bootstrap_mirror_path}/bootstrap_cache/ ${bootstrap_mirror_path}/bootstrap_cache/
+      rsync -a ${tmp_bootstrap_mirror_path}/metadata/ ${bootstrap_metadata_path}/
+      for meta_yaml in ${bootstrap_metadata_path}/sources/metadata.yaml ${bootstrap_metadata_path}/binaries/metadata.yaml; do
+        sed "s|url: \.\./\.\./bootstrap_cache|url: ${bootstrap_mirror_path}/bootstrap_cache|" "${meta_yaml}" > "${meta_yaml}.tmp" && mv "${meta_yaml}.tmp" "${meta_yaml}"
+      done
       rm -fr ${tmp_bootstrap_mirror_path}
       # Update buildcache index
       spack buildcache update-index ${bootstrap_mirror_path}/bootstrap_cache
@@ -1126,20 +1150,36 @@ for compiler in "${SPACK_STACK_BATCH_COMPILERS[@]}"; do
         nag_prefix=${MAC_GMAO_NAG_PREFIX}
 
         apple_clang_version=${MAC_GMAO_APPLE_CLANG_VERSION:-"21.0.0"}
+        if [[ "${compiler_name}" == "clang" ]]; then
+          flang_version="${compiler_version}"
+        else
+          flang_version="${MAC_GMAO_FLANG_VERSION:-}"
+        fi
 
         for template_file in "${macos_site_dir}"/*.yaml.template; do
           if [[ -f "${template_file}" ]]; then
             filename=$(basename "${template_file}")
             base_filename="${filename%.template}"
 
-            # Special case for NAG template: inject version into filename
-            if [[ "${base_filename}" == "packages_nag.yaml" && -n "${nag_version}" ]]; then
+            # Skip compiler templates when the corresponding compiler is unavailable
+            if [[ "${base_filename}" == "packages_nag.yaml" ]]; then
+              if [[ -z "${nag_version}" ]]; then
+                continue
+              fi
               base_filename="packages_nag-${nag_version}.yaml"
+            elif [[ "${base_filename}" == "packages_clang.yaml" ]]; then
+              if [[ -z "${flang_version}" ]]; then
+                continue
+              fi
+              base_filename="packages_clang-${flang_version}.yaml"
             fi
 
             sed_cmd="sed -e \"s#@HOME@#${HOME}#g\" -e \"s#@BREW_PREFIX@#${brew_prefix}#g\" -e \"s#@APPLE_CLANG_VERSION@#${apple_clang_version}#g\""
             if [[ -n "${nag_version}" ]]; then
               sed_cmd="${sed_cmd} -e \"s#@NAG_VERSION@#${nag_version}#g\" -e \"s#@NAG_PREFIX@#${nag_prefix}#g\" -e \"s#@NAG_PATH@#${nag_path}#g\""
+            fi
+            if [[ -n "${flang_version}" ]]; then
+              sed_cmd="${sed_cmd} -e \"s#@FLANG_VERSION@#${flang_version}#g\""
             fi
 
             eval "${sed_cmd} \"${template_file}\"" > "${SPACK_STACK_DIR}/configs/sites/tier2/${host}/${base_filename}"
@@ -1181,7 +1221,7 @@ for compiler in "${SPACK_STACK_BATCH_COMPILERS[@]}"; do
       # Clean up the generated yamls in the site configuration now that the env is created
       if [[ "${host}" == "macos.gmao" && ! ${env_exists} == "true" ]]; then
         rm -f "${SPACK_STACK_DIR}/configs/sites/tier2/${host}/mirrors.yaml"
-        rm -f "${SPACK_STACK_DIR}/configs/sites/tier2/${host}/packages_*.yaml"
+        rm -f "${SPACK_STACK_DIR}/configs/sites/tier2/${host}"/packages_*.yaml
       fi
     fi
     spack env activate -p ${env_dir}
@@ -1201,9 +1241,14 @@ for compiler in "${SPACK_STACK_BATCH_COMPILERS[@]}"; do
       tcsh_version=$(${brew_prefix}/bin/tcsh --version | awk '{print $2}')
       rust_version=$(${brew_prefix}/bin/rustc --version | awk '{print $2}')
       cmake_version=$(${brew_prefix}/bin/cmake --version | head -1 | awk '{print $3}')
+      wget_version=$(${brew_prefix}/bin/wget --version | head -1 | awk '{print $3}')
 
       if [[ -z "${rust_version}" ]]; then
         echo "ERROR: Unable to determine the Homebrew Rust version from ${brew_prefix}/bin/rustc"
+        exit 1
+      fi
+      if [[ -z "${wget_version}" ]]; then
+        echo "ERROR: Unable to determine the Homebrew wget version from ${brew_prefix}/bin/wget"
         exit 1
       fi
 
@@ -1219,6 +1264,11 @@ packages:
     externals:
     - spec: tcsh@${tcsh_version}
       prefix: ${brew_prefix}
+  wget:
+    externals:
+    - spec: wget@${wget_version}
+      prefix: ${brew_prefix}
+    buildable: false
   rust:
     externals:
     - spec: rust@${rust_version}
@@ -1232,15 +1282,19 @@ EOF
       rm -f spack-macos-externals.yaml
     fi
 
-    echo "Registering bootstrap mirror ${bootstrap_mirror_path} ..."
-    if [[ ! -d ${bootstrap_mirror_path} ]]; then
-      echo "ERROR, directory ${bootstrap_mirror_path} not found"
+    echo "Registering bootstrap mirror ${bootstrap_metadata_path} ..."
+    if [[ ! -d ${bootstrap_mirror_path}/bootstrap_cache ]]; then
+      echo "ERROR, bootstrap cache ${bootstrap_mirror_path}/bootstrap_cache not found"
+      exit 1
+    fi
+    if [[ ! -d ${bootstrap_metadata_path} ]]; then
+      echo "ERROR, directory ${bootstrap_metadata_path} not found (run with -u to create it)"
       exit 1
     fi
     spack bootstrap list | grep local-sources || \
-        spack bootstrap add --trust local-sources ${bootstrap_mirror_path}/metadata/sources
+        spack bootstrap add --trust local-sources ${bootstrap_metadata_path}/sources
     spack bootstrap list | grep local-binaries || \
-        spack bootstrap add --trust local-binaries ${bootstrap_mirror_path}/metadata/binaries
+        spack bootstrap add --trust local-binaries ${bootstrap_metadata_path}/binaries
 
     # Check that the site has mirrors configured for local source and build caches,
     # and extract the local path on disk. Need to strip leading "file://" from path.

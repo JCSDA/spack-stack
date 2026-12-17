@@ -248,7 +248,7 @@ On the very first run, use `-u` to populate the bootstrap, source, and cargo mir
 ./util/gmao/batch_install.sh -r dev -m build -H discover -s -u
 ```
 
-- `-u`: Builds and populates the bootstrap mirror, source cache, and cargo mirror under `/discover/nobackup/projects/gmao/SIteam/spack-stack/`. Only needed once (or when the caches need to be refreshed).
+- `-u`: Builds and populates the source cache, cargo mirror, and per-Spack-release bootstrap mirror metadata (`metadata/<tag>-<hash>/`) under `/discover/nobackup/projects/gmao/SIteam/spack-stack/`. Only needed on the first run, after a `spack` submodule bump, or when refreshing caches (omitting `-u` preserves `spack/bootstrap`).
 - `-s`: Submits the install step to SLURM.
 - No `-e` needed since the environment directories do not exist yet.
 
@@ -484,7 +484,7 @@ The following flags are less commonly used. The descriptions below reflect our b
 | `--with-ai` | Add `ai-env` (py-torch + `jedi-base-env`) to newly created environments. Expensive; off by default. |
 | `--suffix=LABEL` | Append `-LABEL` to environment names. Off by default. |
 | `-t` | Run tests for specific third-party dependencies after installation. The list of packages to test is hardcoded in `batch_install.sh`. |
-| `-u` | Populate bootstrap, source, and cargo mirrors. Requires `-r dev -m build`. Only needed on first run or when refreshing caches. |
+| `-u` | Populate source, cargo, and per-Spack-release bootstrap mirror metadata (`metadata/<tag>-<hash>/`). Requires `-r dev -m build`. Needed on first run, after a `spack` bump, or when refreshing caches. |
 | `-L` / `--disable-locks` | Disable Spack install locks and serialize package installs for an isolated recovery run only. Per-package build parallelism is unchanged. Requires assurance that no other process is modifying the same install tree. |
 
 ---

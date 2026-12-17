@@ -67,8 +67,3 @@ packages:
   py-cartopy:
     require::
     - ~plotting
-
-  gdbm:
-    externals:
-    - spec: gdbm@1.26
-      prefix: @BREW_PREFIX@/opt/gdbm

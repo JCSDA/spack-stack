@@ -47,7 +47,7 @@ Always pass `-H bucy` explicitly. Without it, the script autodetects the site fr
 
 ### First run
 
-On the very first run, use `-u` to populate the bootstrap, source, and cargo mirrors:
+On the very first run, or after a `spack` submodule bump, use `-u` to populate the source, cargo, and per-Spack-release bootstrap mirror metadata (`metadata/<tag>-<hash>/`). Omitting `-u` preserves `spack/bootstrap`:
 
 ```bash
 ./util/gmao/batch_install.sh -m local -H bucy -u
