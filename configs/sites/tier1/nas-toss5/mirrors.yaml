@@ -4,5 +4,5 @@ mirrors:
     binary: false
   local-binary:
     url: file:///swbuild/gmao_SIteam/spack-stack/build-cache
-    binary: true
+    source: false
 

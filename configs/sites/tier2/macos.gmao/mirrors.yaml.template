@@ -1,3 +1,7 @@
 mirrors:
-  local-source: file://@HOME@/spack-stack-mirrors/spack-source-mirror
-  local-binary: file://@HOME@/spack-stack-mirrors/spack-build-mirror
+  local-source:
+    url: file://@HOME@/spack-stack-mirrors/spack-source-mirror
+    binary: false
+  local-binary:
+    url: file://@HOME@/spack-stack-mirrors/spack-build-mirror
+    source: false

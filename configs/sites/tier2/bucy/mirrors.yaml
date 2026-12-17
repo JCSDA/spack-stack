@@ -4,4 +4,4 @@ mirrors:
     binary: false
   local-binary:
     url: file:///ford1/share/gmao_SIteam/spack-stack/build-mirror
-    binary: true
+    source: false

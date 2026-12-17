@@ -23,7 +23,7 @@ The primary script for building and installing spack-stack environments. It auto
 ### Usage
 
 ```
-batch_install.sh -r <ROLE> -m <MODE> [-d <ENV_DIRS>] [-c <BUILDCACHE_DIR>] [-C <COMPILERS>] [-T <TEMPLATES>] [-H <HOSTNAME>]
+batch_install.sh [-r <ROLE>] -m <MODE> [-d <ENV_DIRS>] [-c <BUILDCACHE_DIR>] [-C <COMPILERS>] [-T <TEMPLATES>] [-H <HOSTNAME>]
 ```
 
 Run with `-h` for full usage:
@@ -41,7 +41,7 @@ Run with `-h` for full usage:
 | `-H HOSTNAME` | Override hostname autodetection. Usually required (e.g. `-H discover-gmao`, `-H macos.gmao`). |
 | `-s` | Submit the install step to the batch scheduler (SLURM/PBS) instead of running interactively. |
 | `-e` | Continue if environment directories already exist. Required on all runs after the first. |
-| `-u` | Populate bootstrap, source, and cargo mirrors. Requires `-r dev -m build`. First run only. |
+| `-u` | Populate source, cargo, and per-Spack-release bootstrap mirror metadata (`metadata/<tag>-<hash>/`). Requires `-r dev -m build` or `-m local`. Needed on first run, after a `spack` submodule bump, or when refreshing caches; omitting `-u` preserves `spack/bootstrap`. |
 | `-o` / `--concretize-only` | Stop after concretization; do not proceed to install. Useful for inspecting solver output before committing to a full build. |
 | `-a ACCOUNT` | Override the scheduler account (default: `s1873`). |
 | `-n` | Dry-run: print what would be executed without running anything. |
@@ -78,9 +78,12 @@ The script detects the current site from `$HOSTNAME` (stripping digits and domai
 
 For detailed workflow instructions for each site, see:
 
+- `configs/sites/tier1/discover/README.md` — Discover (JCSDA) workflow
 - `configs/sites/tier2/discover-gmao/README.md` — Discover GMAO workflow
-- `configs/sites/tier2/macos.gmao/README.md` — macOS GMAO workflow
+- `configs/sites/tier1/nas/README.md` — NAS Pleiades (TOSS 4) workflow
+- `configs/sites/tier1/nas-toss5/README.md` — NAS TOSS 5 workflow
 - `configs/sites/tier2/bucy/README.md` — Bucy workflow
+- `configs/sites/tier2/macos.gmao/README.md` — macOS GMAO workflow
 
 ---
 

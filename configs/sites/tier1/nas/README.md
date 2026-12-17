@@ -110,7 +110,7 @@ Start by checking the command that would run:
 ./util/gmao/batch_install.sh -r dev -m build -H nas -s -n
 ```
 
-For a new environment, use `-u` once to populate the bootstrap, source, and Cargo mirrors before the offline build job starts:
+For a new environment or after a `spack` submodule bump, use `-u` once to populate the source, Cargo, and per-Spack-release bootstrap mirror metadata (`metadata/<tag>-<hash>/`) before the offline build job starts:
 
 ```bash
 ./util/gmao/batch_install.sh -r dev -m build -H nas -s -u
@@ -208,7 +208,7 @@ Replace `ue-oneapi-2024.2.0` with the appropriate environment name for your comp
 | `-n` | Dry run: print what would be executed. |
 | `-L` / `--disable-locks` | Disable Spack install locks and serialize package installs for an isolated recovery run only. |
 | `-t` | Run tests for specific third-party dependencies after installation (list hardcoded in `batch_install.sh`). |
-| `-u` | Populate bootstrap, source, and cargo mirrors. Requires `-r dev -m build`. First run or cache refresh only. |
+| `-u` | Populate source, cargo, and per-Spack-release bootstrap mirror metadata (`metadata/<tag>-<hash>/`). Requires `-r dev -m build`. First run, `spack` bump, or cache refresh only. |
 | `--datestamp` | Append `-YYYYMMDD` to environment names. Off by default. |
 | `--suffix=LABEL` | Append `-LABEL` to environment names. Off by default. |
 | `--with-ai` | Add `ai-env` (py-torch + `jedi-base-env`) to newly created environments. Expensive; off by default. |
