@@ -17,6 +17,6 @@ module load craype
 module load cray-mpich
 
 # Run installation:
-SPACK_DISABLE_LOCAL_CONFIG=true SPACK_USER_CONFIG_PATH=/dev/null LC_ALL=en_US.UTF-8 spack install --no-cache -j8 &> output/log.${PBS_JOBID}.${PMI_RANK}
+SPACK_DISABLE_LOCAL_CONFIG=true SPACK_CONFIG_HOME=/dev/null SPACK_USER_CONFIG_PATH=/dev/null LC_ALL=en_US.UTF-8 spack install --no-cache -j8 &> output/log.${PBS_JOBID}.${PMI_RANK}
 
 exit 0

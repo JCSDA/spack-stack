@@ -7,6 +7,7 @@ import re
 import sys
 
 import spack
+import spack.config
 import spack.environment as ev
 from spack.provider_index import ProviderIndex
 
@@ -138,32 +139,10 @@ def substitute_config_vars(env, config_str):
     in configuration files. See:
     https://spack.readthedocs.io/en/latest/configuration.html#config-file-variables
     """
-    spack_vars = {
-        "ENV": env.path,
-        "SPACK": os.getenv("SPACK_ROOT"),
-        "TEMPDIR": None,
-        "USER": os.getenv("HOME"),
-        "USER_CACHE_PATH": os.path.join(os.getenv("HOME"), ".spack"),
-    }
+    if env is not None:
+        config_str = re.sub(r"\$(?:env\b|\{env\})", env.path, config_str, flags=re.IGNORECASE)
 
-    if config_str.startswith("~"):
-        config_str = config_str.replace("~", os.getenv("HOME"))
-
-    # Get var as it appears in the string (e.g. ${env}), and its name (e.g. env)
-    matches = re.findall(r"(\$(\w+))|(\${(\w+)})", config_str)
-    for match in matches:
-        if match[0]:
-            pair = (match[0], match[1])
-        else:
-            pair = (match[2], match[3])
-
-        var_string = pair[0]
-        var_name = pair[1].upper()
-
-        sub_value = spack_vars[var_name] if spack_vars[var_name] else os.getenv(var_name)
-        config_str = config_str.replace(var_string, sub_value)
-
-    return config_str
+    return spack.config.substitute_path_variables(config_str)
 
 
 def remove_compiler_prefices_from_tcl_modulefiles(modulepath, compiler_list, mpi_provider, module_choice):

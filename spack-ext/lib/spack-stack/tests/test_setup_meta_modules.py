@@ -140,3 +140,22 @@ packages:
         os.path.exists(expected_venv_meta_module),
         f"Expected module {expected_venv_meta_module} not found"
     )
+
+
+@pytest.mark.extension("stack")
+def test_substitute_config_vars(monkeypatch, tmp_path):
+    from spack.extensions.stack.meta_modules import substitute_config_vars
+
+    fake_env = type("FakeEnv", (), {"path": str(tmp_path / "myenv")})()
+    monkeypatch.setenv("SPACK_STACK_DIR", str(tmp_path / "stack_root"))
+
+    assert substitute_config_vars(fake_env, "$env/install") == f"{fake_env.path}/install"
+    assert substitute_config_vars(fake_env, "${env}/modules") == f"{fake_env.path}/modules"
+    assert substitute_config_vars(fake_env, "${SPACK_STACK_DIR}/cache") == f"{tmp_path / 'stack_root'}/cache"
+    assert substitute_config_vars(fake_env, "$spack/bootstrap") == f"{spack.paths.spack_root}/bootstrap"
+    assert substitute_config_vars(fake_env, "~/local") == os.path.expanduser("~/local")
+
+    for var in ("$data_home", "$state_home", "$cache_home", "$user_cache_path"):
+        resolved = substitute_config_vars(fake_env, f"{var}/sub")
+        assert "$" not in resolved
+        assert resolved.endswith("/sub")
